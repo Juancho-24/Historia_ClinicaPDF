@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia Clínica - Fundación Clínica Adventista</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: white;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Layout del Encabezado (3 Columnas) */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid #333;
+            padding-bottom: 0px;
+            margin-bottom: 10px;
+        }
+
+        .header-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-column.center {
+            flex: 1.5;
+        }
+
+        .header-column.right {
+            align-items: flex-end;
+            text-align: right;
+        }
+
+        .header-column img {
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        /* Ajusta el tamaño de cada imagen por separado cambiando el valor de "width" */
+
+        .header-column .logo-iglesia {
+            width: 200px;
+            /* Tamaño de la imagen Iglesia */
+            max-width: 100%;
+        }
+
+        .header-column .logo-fundacion {
+            width: 400px;
+            /* Tamaño de la imagen Fundación */
+            max-width: 100%;
+        }
+
+        .header-column .logo-contacto {
+            width: 200px;
+            /* Tamaño de la imagen Contacto */
+            max-width: 100%;
+            margin-bottom: 5px;
+        }
+
+        .main-title {
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        .main-title h2 {
+            margin: 0;
+            font-size: 20px;
+            background-color: #333;
+            color: white;
+            display: inline-block;
+            padding: 5px 30px;
+            border-radius: 3px;
+            /* Forza que el color de fondo se imprima */
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Campos de formulario */
+        .form-group {
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-right: 5px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .form-group input,
+        .form-group select {
+            flex-grow: 1;
+            border: none;
+            border-bottom: 1px solid #000;
+            background-color: transparent;
+            outline: none;
+            font-size: 14px;
+            padding: 2px 5px;
+            font-family: Arial, sans-serif;
+            color: #000;
+        }
+
+        .form-group select {
+            flex-grow: 0;
+            margin-left: 0px;
+            cursor: pointer;
+        }
+
+        .textarea-editable {
+            width: 100%;
+            border: none;
+            background-color: transparent;
+            outline: none;
+            line-height: 24px;
+            background-image: repeating-linear-gradient(transparent, transparent 23px, #000 24px);
+            padding: 0;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            color: #000;
+            /* Forza que las líneas de fondo se impriman */
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            /* Mantiene los saltos de línea */
+        }
+
+        /* Prevenir que al pegar texto enriquecido se rompa el formato de las líneas */
+        .textarea-editable,
+        .textarea-editable * {
+            font-family: Arial, sans-serif !important;
+            font-size: 14px !important;
+            color: #000 !important;
+            line-height: 24px !important;
+            background-color: transparent !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .consent-text {
+            font-size: 11px;
+            text-align: justify;
+            margin: 20px 0;
+        }
+
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            margin-bottom: 40px;
+        }
+
+        .sign-box {
+            text-align: center;
+            width: 30%;
+            border-top: 1px solid #000;
+            font-size: 12px;
+            padding-top: 5px;
+        }
+
+        /* Botón flotante */
+        .btn-pdf {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #367281;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            font-size: 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: background 0.3s;
+            z-index: 1000;
+        }
+
+        .btn-pdf:hover {
+            background-color: #4896a9;
+        }
+
+        /* REGLAS ESTRICTAS PARA GENERAR EL PDF NATIVO */
+        @media print {
+            @page {
+                size: A4;
+                /* Tamaño de papel estándar */
+                margin: 15mm;
+                /* Márgenes del PDF */
+            }
+
+            body {
+                background-color: white;
+                padding: 0;
+                margin: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 0;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .btn-pdf {
+                display: none;
+                /* Oculta el botón en el PDF */
+            }
+
+            /* Asegura que los inputs no se vean como cajas grises en Safari/Chrome al imprimir */
+            input,
+            select,
+            .textarea-editable {
+                background-color: transparent !important;
+                /* Fix para no borrar el fondo al imprimir */
+                box-shadow: none !important;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                appearance: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="btn-pdf" onclick="window.print()">Guardar como PDF</button>
+
+    <div class="container" id="documento-pdf">
+
+        <div class="top-header">
+            <div class="header-column">
+                <img src="Iglesia adventista.png" alt="Logo Iglesia Adventista" class="logo-iglesia">
+            </div>
+            <div class="header-column center">
+                <img src="Fundacion.png" alt="Logo Fundación Clínica Adventista" class="logo-fundacion">
+            </div>
+            <div class="header-column right">
+                <img src="Contacto.png" alt="Icono Contacto" class="logo-contacto" style="align-self: center;">
+            </div>
+        </div>
+
+        <div class="main-title">
+            <h2>HISTORIA CLÍNICA</h2>
+        </div>
+
+        <form id="historiaForm">
+            <div class="row">
+                <div class="form-group col" style="flex: 0.5;">
+                    <label>Fecha:</label>
+                    <input type="date">
+                </div>
+                <div class="form-group col" style="flex: 0.5;">
+                    <label>Hora:</label>
+                    <input type="text" placeholder="H:M" style="width: 35px; flex-grow: 0; text-align: center;"
+                        maxlength="5">
+                    <select>
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+                </div>
+                <div class="form-group col">
+                    <label>Depósito:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col" style="flex: 0.3;">
+                    <label>Cuarto:</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group col">
+                    <label>Apellidos:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Nombres:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col" style="flex: 0.4;">
+                    <label>Sexo:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col" style="flex: 0.3;">
+                    <label>Edad:</label>
+                    <input type="number">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group col">
+                    <label>Fecha y lugar de Nacimiento:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Procedencia por Estado:</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group col">
+                    <label>Nacionalidad:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>C.I.:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Teléfono:</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Dirección Completa:</label>
+                <input type="text">
+            </div>
+
+            <div class="section-title">Datos del Responsable</div>
+            <div class="form-group">
+                <label>Persona Responsable de la Admisión:</label>
+                <input type="text">
+            </div>
+            <div class="form-group">
+                <label>Dirección:</label>
+                <input type="text">
+            </div>
+
+            <div class="row">
+                <div class="form-group col">
+                    <label>Parentesco:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>C.I.:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Teléfono:</label>
+                    <input type="text">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Otros responsables en caso de ser remitido por alguna empresa o seguro:</label>
+                <input type="text">
+            </div>
+
+            <div class="section-title">Datos de Ingreso</div>
+            <div class="form-group">
+                <label>Motivo de Ingreso:</label>
+                <input type="text">
+            </div>
+            <div class="row">
+                <div class="form-group col">
+                    <label>Emergencia:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Intervención Quirúrgica:</label>
+                    <input type="text">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col">
+                    <label>Obstetricia:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Tratamiento:</label>
+                    <input type="text">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Médicos Tratantes:</label>
+                <input type="text">
+            </div>
+
+            <p class="consent-text">
+                El suscrito autoriza al médico o a los médicos encargados del cuidado de paciente cuyo nombre aparece en
+                esta hoja a efectuar todo examen, terapéutica, anestesia, intervención quirúrgica, etc., que se
+                consideren necesarios o aconsejables para el diagnóstico y tratamiento del caso. Al mismo tiempo me
+                comprometo y acepto cancelar las facturas que por concepto de Hospitalización me sean presentadas.
+            </p>
+
+            <div class="signatures">
+                <div class="sign-box">Firma del paciente</div>
+                <div class="sign-box">Firma Dpto. Admisión</div>
+                <div class="sign-box">Firma del responsable de pago</div>
+            </div>
+
+            <div class="section-title">Historia Médica</div>
+            <div class="form-group">
+                <label>Motivo de consulta:</label>
+                <input type="text">
+            </div>
+            <div class="form-group">
+                <label>Enfermedad Actual:</label>
+                <div class="textarea-editable" style="min-height: 72px;" contenteditable="true"></div>
+            </div>
+            <div class="form-group">
+                <label>Antecedentes:</label>
+                <div class="textarea-editable" style="min-height: 48px;" contenteditable="true"></div>
+            </div>
+            <div class="form-group">
+                <label>Obstétricos:</label>
+                <input type="text">
+            </div>
+            <div class="form-group">
+                <label>Quirúrgicos:</label>
+                <input type="text">
+            </div>
+            <div class="form-group">
+                <label>Hábitos Psicobiológicos:</label>
+                <input type="text">
+            </div>
+
+            <div class="section-title">Examen Físico</div>
+            <div class="row">
+                <div class="form-group col">
+                    <label>TA:</label>
+                    <input type="text" style="width: 50px;"> / <input type="text" style="width: 50px;"> mm Hg
+                </div>
+                <div class="form-group col">
+                    <label>FC:</label>
+                    <input type="text" style="width: 50px;"> lpm
+                </div>
+                <div class="form-group col">
+                    <label>FR:</label>
+                    <input type="text" style="width: 50px;"> rpm
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Cardiopulmonar:</label>
+                <input type="text">
+            </div>
+            <div class="form-group">
+                <label>Abdomen:</label>
+                <input type="text">
+            </div>
+            <div class="row">
+                <div class="form-group col">
+                    <label>Extremidades:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group col">
+                    <label>Neurológico:</label>
+                    <input type="text">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Diagnósticos:</label>
+                <div class="textarea-editable" style="min-height: 48px;" contenteditable="true"></div>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>
